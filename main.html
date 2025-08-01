@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daily Trading Success Reminders Quiz</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+            max-width: 600px;
+            width: 90%;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            background: linear-gradient(45deg, #ff6b6b, #ffa500);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            font-size: 1.1em;
+            margin-bottom: 30px;
+            opacity: 0.9;
+        }
+
+        .quiz-card {
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 15px;
+            padding: 25px;
+            margin: 20px 0;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transform: translateY(20px);
+            opacity: 0;
+            animation: slideIn 0.5s ease-out forwards;
+        }
+
+        @keyframes slideIn {
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .reminder-number {
+            background: linear-gradient(45deg, #ff6b6b, #ffa500);
+            color: white;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .reminder-text {
+            font-size: 1.2em;
+            line-height: 1.5;
+            margin-bottom: 20px;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
+        }
+
+        .buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        button {
+            background: linear-gradient(45deg, #4CAF50, #45a049);
+            border: none;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .next-btn {
+            background: linear-gradient(45deg, #2196F3, #1976D2);
+        }
+
+        .restart-btn {
+            background: linear-gradient(45deg, #ff9800, #f57c00);
+        }
+
+        .progress {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            height: 10px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            background: linear-gradient(45deg, #ff6b6b, #ffa500);
+            height: 100%;
+            width: 0%;
+            transition: width 0.5s ease;
+            border-radius: 10px;
+        }
+
+        .progress-text {
+            margin-top: 10px;
+            font-size: 0.9em;
+            opacity: 0.8;
+        }
+
+        .completion-message {
+            background: linear-gradient(45deg, #4CAF50, #45a049);
+            padding: 20px;
+            border-radius: 15px;
+            margin: 20px 0;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🚀 Trading Success Quiz</h1>
+        <p class="subtitle">Daily Reminders for Successful Traders</p>
+        
+        <div class="progress">
+            <div class="progress-bar" id="progressBar"></div>
+        </div>
+        <div class="progress-text" id="progressText">Reminder 1 of 24</div>
+        
+        <div class="quiz-card" id="quizCard">
+            <div class="reminder-number" id="reminderNumber">1</div>
+            <div class="reminder-text" id="reminderText">Start each trading day with a clear mind and review your trading plan.</div>
+            
+            <div class="buttons">
+                <button onclick="markAsLearned()">✓ Got It!</button>
+                <button class="next-btn" onclick="nextReminder()">Next Reminder</button>
+            </div>
+        </div>
+        
+        <div class="completion-message hidden" id="completionMessage">
+            <h2>🎉 Congratulations!</h2>
+            <p>You've reviewed all 24 daily trading reminders!</p>
+            <p>Keep these principles in mind for successful trading.</p>
+            <div style="margin-top: 20px;">
+                <button class="restart-btn" onclick="restartQuiz()">Restart Quiz</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const reminders = [
+            "Start each trading day with a clear mind and review your trading plan.",
+            "Never risk more than 1-2% of your account on a single trade.",
+            "Always set stop-loss orders before entering any position.",
+            "The market doesn't care about your emotions - stay objective.",
+            "Plan your trades and trade your plan - no exceptions.",
+            "Keep a detailed trading journal to track your performance.",
+            "Focus on high-probability setups that match your strategy.",
+            "Don't chase trades - wait for your edge to appear.",
+            "Take profits systematically according to your predetermined targets.",
+            "Review and analyze your losing trades to improve your strategy.",
+            "Stay informed about market news but don't let it override your analysis.",
+            "Maintain proper position sizing - it's more important than entry timing.",
+            "Don't average down on losing positions - cut your losses quickly.",
+            "The trend is your friend until it bends - respect market direction.",
+            "Take regular breaks to avoid decision fatigue and maintain focus.",
+            "Never trade with money you can't afford to lose.",
+            "Diversify your trades across different assets and timeframes.",
+            "Master one strategy completely before moving to another.",
+            "Use proper risk-reward ratios - aim for at least 1:2 or better.",
+            "Stay disciplined during both winning and losing streaks.",
+            "Continuously educate yourself about markets and trading psychology.",
+            "Don't let fear of missing out (FOMO) drive your trading decisions.",
+            "End each trading day by reviewing what worked and what didn't.",
+            "Remember: preservation of capital is your first priority, profits come second."
+        ];
+
+        let currentReminder = 0;
+        let learnedCount = 0;
+
+        function updateDisplay() {
+            document.getElementById('reminderNumber').textContent = currentReminder + 1;
+            document.getElementById('reminderText').textContent = reminders[currentReminder];
+            document.getElementById('progressText').textContent = `Reminder ${currentReminder + 1} of 24`;
+            
+            const progress = ((currentReminder + 1) / 24) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+        }
+
+        function markAsLearned() {
+            learnedCount++;
+            const button = event.target;
+            button.style.background = 'linear-gradient(45deg, #4CAF50, #45a049)';
+            button.textContent = '✓ Learned!';
+            button.style.transform = 'scale(1.1)';
+            
+            setTimeout(() => {
+                button.style.transform = 'scale(1)';
+            }, 200);
+        }
+
+        function nextReminder() {
+            if (currentReminder < 23) {
+                currentReminder++;
+                
+                // Animation effect
+                const card = document.getElementById('quizCard');
+                card.style.opacity = '0';
+                card.style.transform = 'translateY(-20px)';
+                
+                setTimeout(() => {
+                    updateDisplay();
+                    card.style.opacity = '1';
+                    card.style.transform = 'translateY(0)';
+                }, 300);
+                
+                // Reset the "Got It!" button
+                setTimeout(() => {
+                    const buttons = document.querySelectorAll('button');
+                    buttons[0].style.background = 'linear-gradient(45deg, #4CAF50, #45a049)';
+                    buttons[0].textContent = '✓ Got It!';
+                }, 300);
+            } else {
+                // Quiz completed
+                document.getElementById('quizCard').classList.add('hidden');
+                document.getElementById('completionMessage').classList.remove('hidden');
+            }
+        }
+
+        function restartQuiz() {
+            currentReminder = 0;
+            learnedCount = 0;
+            document.getElementById('quizCard').classList.remove('hidden');
+            document.getElementById('completionMessage').classList.add('hidden');
+            updateDisplay();
+        }
+
+        // Initialize the quiz
+        updateDisplay();
+    </script>
+</body>
+</html>
